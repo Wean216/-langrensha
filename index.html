@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>未安狼人杀</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: linear-gradient(180deg, #8ee0e8 0%, #2f7d6d 100%);
+  min-height: 100vh;
+  color: #fff;
+}
+button { font-family: inherit; }
+
+.page { max-width: 720px; margin: 0 auto; padding: 16px; }
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.back-btn, .icon-btn {
+  border: none;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.game-title {
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+.card {
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(8px);
+}
+.rainbow-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #241b57, #3b2a86, #1f4e8c);
+  border: 1px solid rgba(255,150,220,.45);
+  box-shadow: 0 0 18px rgba(255,120,210,.25);
+}
+.rainbow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transform: translateX(-100%);
+  animation: sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sweep {
+  0%, 60% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.rainbow-stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.rainbow-stars span {
+  font-size: 24px;
+  background: linear-gradient(135deg, #fff, #ff8edb, #8ed8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(255,130,220,.85));
+  animation: starBreath 2.2s ease-in-out infinite;
+}
+.rainbow-stars span:nth-child(1) { font-size: 18px; }
+.rainbow-stars span:nth-child(2) { font-size: 28px; }
+.rainbow-stars span:nth-child(3) { font-size: 18px; }
+@keyframes starBreath {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.area-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin: 6px 0;
+}
+.area-desc {
+  text-align: center;
+  font-size: 12px;
+  opacity: .85;
+  margin-bottom: 10px;
+}
+.enter-btn {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(90deg, #ff6fb5, #8a6cff);
+  box-shadow: 0 6px 16px rgba(138,108,255,.35);
+}
+.official-card {
+  background: linear-gradient(135deg, #183b35, #245c50);
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px 6px;
+  margin: 14px 0;
+}
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.seat-avatar {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #d8f3f0;
+  border: 2px solid rgba(255,255,255,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.seat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.seat-no {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #16a8e8;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.seat-name {
+  max-width: 62px;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.empty-seat .seat-avatar {
+  border: 1px dashed rgba(255,255,255,.6);
+  color: rgba(255,255,255,.75);
+  font-size: 22px;
+}
+.spectator-seat .seat-avatar {
+  border-color: #f5c542;
+  box-shadow: 0 0 10px rgba(245,197,66,.65);
+}
+.spectator-star {
+  color: #f5c542;
+  font-size: 26px;
+}
+.author-seat .seat-avatar {
+  border-color: #ff7ad9;
+  box-shadow: 0 0 12px rgba(255,122,217,.8);
+}
+.author-crown {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  font-size: 18px;
+}
+.author-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #4b1b7a;
+  white-space: nowrap;
+  background: linear-gradient(90deg, #e8a8e8, #f3b7c9, #f6d488);
+  border: 1px solid #fff;
+  box-shadow: 0 0 8px rgba(240,170,230,.8);
+}
+.seat.out {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.seat.out .seat-name::after {
+  content: " · 出局";
+  color: #ff8080;
+}
+
+.judge-box {
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(0,0,0,.42);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.judge-name {
+  font-weight: bold;
+  margin-bottom: 4px;
+  opacity: .9;
+}
+.chat-box {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(0,0,0,.28);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.chat-msg { margin-bottom: 8px; }
+.msg-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+.private-role-box {
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #be185d);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 14px rgba(190,24,93,.45);
+}
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.circle-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: none;
+  background: rgba(0,0,0,.35);
+  color: #fff;
+  font-size: 20px;
+}
+.start-btn {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #063b32;
+  background: linear-gradient(90deg, #2ee6a8, #18c987);
+}
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+  padding: 24px;
+}
+.modal {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 18px;
+  padding: 18px;
+  background: #172554;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.modal h3 { margin: 0 0 12px; }
+.modal input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  margin-bottom: 12px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+.modal-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  padding: 10px;
+  color: #fff;
+  background: #3b82f6;
+}
+.modal-actions .cancel { background: #475569; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.78);
+  color: #fff;
+  font-size: 13px;
+  z-index: 120;
+  display: none;
+}
+.author-data {
+  font-size: 12px;
+  opacity: .85;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showHome()">＜ 返回</button>
+    <div class="game-title">未安狼人杀</div>
+    <button class="icon-btn" onclick="shareGame()">分享</button>
+  </div>
+
+  <div id="homeView">
+    <div class="card">
+      <div class="area-title">萌新区 / 普通房间</div>
+      <div class="area-desc">10 人局 · 3 狼人 · 预言家 · 女巫 · 猎人 · 4 村民</div>
+      <button class="enter-btn" onclick="enterNormalRoom()">进入 10 人房间</button>
+    </div>
+
+    <div class="card rainbow-card">
+      <div class="rainbow-stars"><span>★</span><span>★</span><span>★</span></div>
+      <div class="area-title">彩虹天阶区</div>
+      <div class="area-desc">18 人尊享局 · 5 狼人 · 预言家 · 女巫 · 猎人 · 10 村民</div>
+      <button class="enter-btn" onclick="openAreaWithPassword('rainbow18')">输入密码进入</button>
+    </div>
+
+    <div class="card official-card">
+      <div class="area-title">官方区</div>
+      <div class="area-desc">作者常驻 · 受邀玩家可进入 · 作者可移动或移出</div>
+      <button class="enter-btn" onclick="openAreaWithPassword('official')">输入密码进入</button>
+    </div>
+
+    <div class="card">
+      <div class="area-title">作者入口</div>
+      <div class="author-data" id="authorData">未登录</div>
+      <button class="enter-btn" style="margin-top:10px" onclick="openAuthorLogin()">作者登录</button>
+    </div>
+  </div>
+
+  <div id="roomView" style="display:none">
+    <div class="card">
+      <div class="area-title" id="roomTitle">房间</div>
+      <div class="area-desc" id="roomDesc"></div>
+      <div class="seat-grid" id="seatGrid"></div>
+    </div>
+
+    <div class="judge-box">
+      <div class="judge-name">法官</div>
+      <div id="judgeText"></div>
+    </div>
+
+    <div id="chatBox" class="chat-box"></div>
+    <div id="privateRoleBox" class="private-role-box" style="display:none;"></div>
+
+    <div class="bottom-bar">
+      <button class="circle-btn">T</button>
+      <button class="circle-btn">☺</button>
+      <button class="circle-btn">🎤</button>
+      <button class="start-btn" id="startBtn" onclick="startGame()">开始游戏</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="pwdModal">
+  <div class="modal">
+    <h3 id="pwdTitle">输入密码</h3>
+    <input id="pwdInput" type="password" placeholder="请输入密码" autocomplete="off">
+    <div class="modal-actions">
+      <button class="cancel" onclick="closePwdModal()">取消</button>
+      <button onclick="confirmPassword()">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="authorModal">
+  <div class="modal">
+    <h3>作者登录</h3>
+    <input id="authorPwd" type="password" placeholder="作者密码" autocomplete="off">
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeAuthorModal()">取消</button>
+      <button onclick="loginAuthor()">登录</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AREA_PASSWORDS = {
+  rainbow18: "liang216",
+  official: "liang2160"
+};
+
+const AUTHOR = {
+  uid: 0,
+  name: "未安小土豆",
+  password: "wa2026",
+  totalGames: "500 万亿",
+  winRate: "100%",
+  level: "500 万亿"
+};
+
+const DECK10 = [
+  "狼人", "狼人", "狼人",
+  "预言家", "女巫", "猎人",
+  "村民", "村民", "村民", "村民"
+];
+
+const DECK18 = [
+  "狼人", "狼人", "狼人", "狼人", "狼人",
+  "预言家", "女巫", "猎人",
+  "村民", "村民", "村民", "村民", "村民",
+  "村民", "村民", "村民", "村民", "村民"
+];
+
+const DEFAULT_AVATAR = "data:image/svg+xml," + encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+    <circle cx="50" cy="50" r="50" fill="#d8f3f0"/>
+    <circle cx="50" cy="38" r="16" fill="#7bb8c9"/>
+    <path d="M18 86 Q18 58 50 58 Q82 58 82 86 Z" fill="#7bb8c9"/>
+  </svg>
+`);
+
+const unlockedAreas = {
+  rainbow18: false,
+  official: false
+};
+
+const gameState = {
+  players: [],
+  phase: "idle",
+  currentUser: null
+};
+
+let currentArea = null;
+let pendingArea = null;
+let seats = [];
+let authorLoggedIn = false;
+
+function showToast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.style.display = "block";
+  clearTimeout(t.timer);
+  t.timer = setTimeout(() => t.style.display = "none", 1800);
+}
+
+function fillEmptySeats(list, maxSeat) {
+  for (let i = 0; i < maxSeat; i++) {
+    if (!list[i].player) {
+      list[i].player = {
+        uid: "bot_" + (i + 1),
+        name: "未安人机" + String(i + 1).padStart(2, "0"),
+        avatar: DEFAULT_AVATAR,
+        isBot: true
+      };
+    }
+  }
+  return list;
+}
+
+function makeSeats10() {
+  const list = Array.from({ length: 12 }, (_, i) => ({
+    seatNo: i + 1,
+    player: null,
+    isSpectator: i >= 10,
+    out: false
+  }));
+  return fillEmptySeats(list, 10);
+}
+
+function makeSeats18() {
+  const list = Array.from({ length: 18 }, (_, i) => ({
+    seatNo: i + 1,
+    player: null,
+    isSpectator: false,
+    out: false
+  }));
+  return fillEmptySeats(list, 18);
+}
+
+function makeOfficialSeats() {
+  return Array.from({ length: 12 }, (_, i) => ({
+    seatNo: i + 1,
+    player: i === 0 ? {
+      uid: AUTHOR.uid,
+      name: AUTHOR.name,
+      avatar: DEFAULT_AVATAR
+    } : null,
+    isSpectator: i >= 10,
+    out: false
+  }));
+}
+
+function renderSeat(seat) {
+  if (seat.isSpectator) {
+    return `
+      <div class="seat spectator-seat">
+        <div class="seat-avatar">
+          <span class="seat-no">${seat.seatNo}</span>
+          <span class="spectator-star">★</span>
+        </div>
+        <div class="seat-name">观战</div>
+      </div>
+    `;
+  }
+
+  if (!seat.player) {
+    return `
+      <div class="seat empty-seat" onclick="onEmptySeatClick(${seat.seatNo})">
+        <div class="seat-avatar">
+          <span class="seat-no">${seat.seatNo}</span>
+          ＋
+        </div>
+        <div class="seat-name">待邀请</div>
+      </div>
+    `;
+  }
+
+  const isAuthor = Number(seat.player.uid) === 0;
+  const avatar = seat.player.avatar || DEFAULT_AVATAR;
+
+  return `
+    <div class="seat ${isAuthor ? "author-seat" : ""} ${seat.out ? "out" : ""}"
+         onclick="onSeatClick(${seat.seatNo})">
+      <div class="seat-avatar">
+        <span class="seat-no">${seat.seatNo}</span>
+        <img src="${avatar}" alt="${seat.player.name}"
+             onerror="this.src='${DEFAULT_AVATAR}'">
+        ${isAuthor ? `<span class="author-crown">👑</span>` : ``}
+      </div>
+      <div class="seat-name">${seat.player.name}</div>
+      ${isAuthor ? `<span class="author-badge">未安作者</span>` : ``}
+    </div>
+  `;
+}
+
+function renderRoom() {
+  document.getElementById("seatGrid").innerHTML = seats.map(renderSeat).join("");
+}
+
+function addChatMessage(name, text, uid) {
+  const box = document.getElementById("chatBox");
+  const msg = document.createElement("div");
+  msg.className = "chat-msg";
+  const isAuthor = Number(uid) === 0;
+
+  msg.innerHTML = `
+    <div class="msg-name-row">
+      <span>${name}</span>
+      ${isAuthor ? `<span class="author-badge">未安作者</span>` : ``}
+    </div>
+    <div>${text}</div>
+  `;
+
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showPrivateRole(role) {
+  const box = document.getElementById("privateRoleBox");
+  box.textContent = `你的身份：${role}`;
+  box.style.display = "block";
+}
+
+function hidePrivateRole() {
+  const box = document.getElementById("privateRoleBox");
+  box.textContent = "";
+  box.style.display = "none";
+}
+
+function showHome() {
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("roomView").style.display = "none";
+  currentArea = null;
+}
+
+function enterNormalRoom() {
+  currentArea = "normal10";
+  seats = makeSeats10();
+  document.getElementById("roomTitle").textContent = "10 人房间";
+  document.getElementById("roomDesc").textContent =
+    "10 人 · 3 狼人 · 预言家 · 女巫 · 猎人 · 4 村民";
+  document.getElementById("judgeText").textContent =
+    "欢迎来到未安狼人杀房间！所有人准备后自动开始。";
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("roomView").style.display = "block";
+  document.getElementById("chatBox").innerHTML = "";
+  hidePrivateRole();
+  renderRoom();
+}
+
+function enterRainbow18() {
+  currentArea = "rainbow18";
+  seats = makeSeats18();
+  document.getElementById("roomTitle").textContent = "彩虹天阶区 · 18 人";
+  document.getElementById("roomDesc").textContent =
+    "18 人 · 5 狼人 · 预言家 · 女巫 · 猎人 · 10 村民";
+  document.getElementById("judgeText").textContent =
+    "欢迎来到彩虹天阶区！所有人准备后自动开始。";
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("roomView").style.display = "block";
+  document.getElementById("chatBox").innerHTML = "";
+  hidePrivateRole();
+  renderRoom();
+}
+
+function enterOfficial() {
+  currentArea = "official";
+  seats = makeOfficialSeats();
+  document.getElementById("roomTitle").textContent = "官方区";
+  document.getElementById("roomDesc").textContent =
+    "作者常驻 · 已受邀 0 人 · 未受邀玩家不能进入";
+  document.getElementById("judgeText").textContent =
+    "官方区房间只有作者和受邀玩家。点头像可以移动或移出。";
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("roomView").style.display = "block";
+  document.getElementById("chatBox").innerHTML = "";
+  hidePrivateRole();
+  renderRoom();
+}
+
+function openAreaWithPassword(areaKey) {
+  if (unlockedAreas[areaKey]) {
+    areaKey === "rainbow18" ? enterRainbow18() : enterOfficial();
+    return;
+  }
+
+  pendingArea = areaKey;
+  document.getElementById("pwdTitle").textContent =
+    areaKey === "rainbow18" ? "彩虹天阶区密码" : "官方区密码";
+  document.getElementById("pwdInput").value = "";
+  document.getElementById("pwdModal").style.display = "flex";
+  document.getElementById("pwdInput").focus();
+}
+
+function closePwdModal() {
+  document.getElementById("pwdModal").style.display = "none";
+  pendingArea = null;
+}
+
+function confirmPassword() {
+  const pwd = document.getElementById("pwdInput").value.trim();
+
+  if (pwd === AREA_PASSWORDS[pendingArea]) {
+    unlockedAreas[pendingArea] = true;
+    const area = pendingArea;
+    closePwdModal();
+    showToast("密码正确");
+    area === "rainbow18" ? enterRainbow18() : enterOfficial();
+  } else {
+    showToast("密码错误");
+  }
+}
+
+function onSeatClick(seatNo) {
+  if (currentArea !== "official") return;
+
+  if (!authorLoggedIn) {
+    showToast("只有作者可以移动或移出玩家");
+    return;
+  }
+
+  const seat = seats[seatNo - 1];
+  if (!seat || !seat.player) return;
+
+  if (Number(seat.player.uid) === AUTHOR.uid) {
+    showToast("作者不能被移出");
+    return;
+  }
+
+  const action = prompt("输入操作：1 移动座位，2 移出房间");
+
+  if (action === "2") {
+    seat.player = null;
+    renderRoom();
+    showToast("已移出房间");
+  } else if (action === "1") {
+    const target = parseInt(prompt("输入目标座位号"), 10);
+
+    if (!target || target < 1 || target > 10) {
+      showToast("座位号不正确");
+      return;
+    }
+
+    const targetSeat = seats[target - 1];
+    if (targetSeat.isSpectator) {
+      showToast("不能移动到观战位");
+      return;
+    }
+
+    const temp = targetSeat.player;
+    targetSeat.player = seat.player;
+    seat.player = temp;
+    renderRoom();
+    showToast("座位已移动");
+  }
+}
+
+function onEmptySeatClick() {
+  if (currentArea === "official" && authorLoggedIn) {
+    showToast("这里可以邀请玩家");
+  }
+}
+
+function openAuthorLogin() {
+  document.getElementById("authorPwd").value = "";
+  document.getElementById("authorModal").style.display = "flex";
+}
+
+function closeAuthorModal() {
+  document.getElementById("authorModal").style.display = "none";
+}
+
+function loginAuthor() {
+  const pwd = document.getElementById("authorPwd").value;
+
+  if (pwd === AUTHOR.password) {
+    authorLoggedIn = true;
+    closeAuthorModal();
+    document.getElementById("authorData").innerHTML =
+      `已登录：${AUTHOR.name}<br>` +
+      `总局：${AUTHOR.totalGames}<br>` +
+      `胜率：${AUTHOR.winRate}<br>` +
+      `等级：${AUTHOR.level}`;
+    showToast("作者登录成功");
+  } else {
+    showToast("作者密码错误");
+  }
+}
+
+function checkAreaUnlocked() {
+  if (currentArea === "rainbow18" && !unlockedAreas.rainbow18) {
+    showToast("请先输入彩虹天阶区密码");
+    return false;
+  }
+
+  if (currentArea === "official" && !unlockedAreas.official) {
+    showToast("请先输入官方区密码");
+    return false;
+  }
+
+  return true;
+}
+
+function assignRoles(deck) {
+  return seats
+    .filter(s => s.player && !s.isSpectator)
+    .map((s, i) => ({
+      ...s.player,
+      seatNo: s.seatNo,
+      role: deck[i] || "村民",
+      alive: true
+    }));
+}
+
+function announceNightDeaths(deadPlayers) {
+  const names = deadPlayers
+    .map(player => `${player.seatNo} 号${player.name}`)
+    .join("、");
+
+  document.getElementById("judgeText").textContent =
+    `天亮了。昨晚 ${names} 出局。`;
+
+  addChatMessage(
+    "法官",
+    `天亮了。昨晚 ${names} 出局。`,
+    -1
+  );
+
+  deadPlayers.forEach(player => {
+    const seat = seats[player.seatNo - 1];
+    if (seat) seat.out = true;
+  });
+
+  renderRoom();
+}
+
+function startGame() {
+  if (!checkAreaUnlocked()) return;
+
+  const deck = currentArea === "rainbow18" ? DECK18 : DECK10;
+  gameState.players = assignRoles(deck);
+  gameState.phase = "night";
+
+  document.getElementById("judgeText").textContent =
+    "游戏开始。天黑请闭眼……";
+
+  addChatMessage("法官", "天黑请闭眼……", -1);
+
+  const me = gameState.players.find(
+    p => String(p.uid) === String(gameState.currentUser)
+  );
+
+  if (me) {
+    showPrivateRole(me.role);
+  } else {
+    hidePrivateRole();
+  }
+
+  gameState.players.forEach(player => {
+    if (Number(player.uid) === AUTHOR.uid) {
+      console.log(
+        "作者视角：",
+        player.seatNo,
+        player.name,
+        player.role
+      );
+    }
+  });
+
+  renderRoom();
+}
+
+function shareGame() {
+  if (navigator.share) {
+    navigator.share({ title: "未安狼人杀", url: location.href });
+  } else {
+    showToast("复制浏览器链接即可分享");
+  }
+}
+</script>
+</body>
+</html>
